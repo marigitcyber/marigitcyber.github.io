@@ -3,5 +3,5 @@
 // - Se o site estiver no GitHub Pages, coloque o endereço do Render, sem barra no final.
 //   Exemplo: backend: 'https://chamada-amigos.onrender.com'
 window.APP_CONFIG = {
-  backend: '',
+  backend: 'https://chamada-amigos-m7e3.onrender.com',
 };
