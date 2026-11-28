@@ -3,6 +3,30 @@
 Voz, câmera e compartilhamento de tela com som, direto no navegador (WebRTC).
 Funciona no computador e no celular.
 
+## GitHub Pages (site no ar 24 horas)
+
+O GitHub Pages só hospeda **arquivos de site**: ele não roda o servidor (contas, chamadas, chat). Por isso
+o projeto tem duas partes, e as duas ficam no ar sem você fazer nada depois de configurar:
+
+1. **O site** (pasta `docs`): vai para o GitHub Pages, que fica no ar 24 horas, de graça.
+2. **O servidor** (`server.js`): continua no Render (seção abaixo). É ele que faz as chamadas funcionarem.
+
+**Passo a passo**
+
+1. Suba tudo para o GitHub (o repositório precisa ser **público** para o Pages ser grátis). Se ainda houver
+   uma pasta `public` antiga no repositório, apague.
+2. Coloque o servidor no Render e conecte o banco de dados (veja as seções abaixo). Anote o endereço do
+   Render, por exemplo `https://chamada-amigos.onrender.com`.
+3. No GitHub, abra o arquivo `docs/config.js`, clique em editar e troque `backend: ''` pelo endereço do
+   Render: `backend: 'https://chamada-amigos.onrender.com'` (sem barra no final). Salve (Commit).
+4. No GitHub: **Settings**, **Pages**, em **Source** escolha **Deploy from a branch**, branch **main**,
+   pasta **/docs**, e salve. Em um ou dois minutos o site abre em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+
+**Manter o servidor acordado:** o Render gratuito dorme quando ninguém usa e leva cerca de 1 minuto para
+acordar. Para ele ficar sempre acordado, crie um monitor gratuito (por exemplo no UptimeRobot ou no
+cron-job.org) que abra `https://SEU-APP.onrender.com/healthz` a cada 5 minutos. Confira as regras atuais do
+plano gratuito do Render. O site no Render continua funcionando também, é só abrir o endereço dele.
+
 ## Colocar no ar (GitHub + Render, grátis)
 
 ### 1. Enviar para o GitHub
@@ -12,7 +36,7 @@ Funciona no computador e no celular.
    (ex.: chamada-amigos) e crie.
 3. Na página do repositório, clique em **uploading an existing file**.
 4. Abra a pasta descompactada e arraste o CONTEÚDO dela (server.js,
-   package.json, render.yaml, .gitignore, README.md e a pasta public) para a página.
+   package.json, render.yaml, .gitignore, README.md e a pasta docs) para a página.
    Importante: o server.js precisa ficar na raiz do repositório, não dentro
    de uma subpasta.
 5. Clique em **Commit changes**.
@@ -45,6 +69,16 @@ Ao clicar em **Compartilhar tela**, escolha:
 A voz de quem está na chamada **deste site** nunca vai junto na transmissão. Jogos em "tela cheia exclusiva"
 podem aparecer pretos: use "tela cheia sem bordas" (borderless) ou janela. Qualidade: até 1080p e 60 fps,
 cerca de 4 Mbps por amigo.
+
+## Supressão de ruído
+
+Na tela de entrada e em **Perfil** (dentro da sala) há duas opções:
+
+- **Padrão (do navegador):** o filtro de ruído que o próprio navegador oferece. Natural e leve.
+- **Forte (corta ruído de fundo):** além do filtro do navegador, corta graves e agudos e fecha o microfone
+  quando você não está falando (ventilador, teclado, fundo). Se cortar o começo das suas frases, volte para o Padrão.
+
+A escolha fica guardada no aparelho e dá para trocar no meio da chamada.
 
 ## Microfone: escolher o certo
 
@@ -167,7 +201,7 @@ aparelho avança sozinho para a próxima faixa.
   quando pedir o microfone. Evite abrir o link dentro do Instagram ou do WhatsApp.
 - Limite de 8 pessoas por sala (MAX_PEOPLE no server.js).
 - Se alguém não conseguir conectar (rede muito restrita), adicione um servidor
-  TURN na lista ICE do public/index.html.
+  TURN na lista ICE do docs/index.html.
 
 ## Testar no seu computador antes
 

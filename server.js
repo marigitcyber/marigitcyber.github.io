@@ -9,7 +9,9 @@ const db = require('./db')(process.env.DATABASE_URL);
 
 const PORT = process.env.PORT || 3000;
 const MAX_PEOPLE = 8; // limite por sala (conexão direta pesa acima disso)
-const PUBLIC = path.join(__dirname, 'public');
+const PUBLIC = path.join(__dirname, 'docs'); // a mesma pasta serve o site aqui e no GitHub Pages
+// O site pode estar no GitHub Pages (outro endereço) e falar com este servidor.
+const CORS = { 'Access-Control-Allow-Origin': process.env.ALLOWED_ORIGIN || '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -46,7 +48,7 @@ function tooMany(ip) {
   return a.length > 20;
 }
 const json = (res, code, obj) => {
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', ...CORS });
   res.end(JSON.stringify(obj));
 };
 const readBody = (req) => new Promise((ok) => {
@@ -86,8 +88,9 @@ async function api(req, res, url) {
 
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
+  if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
   if (url === '/healthz') {
-    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.writeHead(200, { 'Content-Type': 'text/plain', ...CORS });
     return res.end('ok');
   }
   if (req.method === 'GET' && url === '/api/status') return json(res, 200, { persistent: db.persistent });
@@ -102,7 +105,7 @@ const server = http.createServer((req, res) => {
   fs.readFile(file, (err, data) => {
     if (err) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      return res.end(url === '/' ? 'Servidor no ar, mas a pasta public/index.html não está no repositório. Envie a pasta public para o GitHub.' : 'Não encontrado');
+      return res.end(url === '/' ? 'Servidor no ar, mas a pasta docs/index.html não está no repositório. Envie a pasta docs para o GitHub.' : 'Não encontrado');
     }
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
     res.end(data);
